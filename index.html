@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d8edf0">
+<title>沙粒炼金术 · 最后一颗种子</title>
+<style>
+  :root { color-scheme: light; --ink:#18313a; --muted:#627b80; --panel:#f7fbf7; --line:#d7e6df; --green:#2f8055; --blue:#397fa8; --gold:#c88d36; }
+  * { box-sizing:border-box; }
+  html,body { width:100%; height:100%; margin:0; }
+  body { display:flex; overflow:hidden; background:#d8edf0; color:var(--ink); font:14px/1.55 "Microsoft YaHei",system-ui,sans-serif; }
+  #stage { flex:1; min-width:0; min-height:0; position:relative; overflow:auto; padding:24px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; background:radial-gradient(ellipse at 50% 0%,#f6fbf5 0%,#d7edf0 56%,#c6e1e4 100%); }
+  .stage-top { width:min(100%,1200px); display:flex; justify-content:space-between; align-items:center; gap:12px; color:#31545d; }
+  .stage-brand { font-weight:800; letter-spacing:.06em; font-size:15px; }
+  .stage-sub { color:#66848a; font-size:12px; }
+  #view { display:block; flex:none; image-rendering:pixelated; background:#9cc6cf; box-shadow:0 16px 38px rgba(32,76,82,.22),0 0 0 5px rgba(255,255,255,.7),0 0 0 6px rgba(62,112,116,.13); cursor:crosshair; touch-action:none; }
+  .stage-legend { width:min(100%,1200px); display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; color:#527179; font-size:11px; }
+  .legend-group { display:flex; gap:12px; flex-wrap:wrap; }
+  .legend-item { display:flex; align-items:center; gap:5px; }
+  .dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+  #panel { width:344px; flex:none; min-height:0; overflow:auto; padding:20px 18px 24px; display:flex; flex-direction:column; gap:15px; background:var(--panel); border-left:1px solid #cbded9; box-shadow:-8px 0 28px rgba(31,75,77,.08); }
+  .brand { display:flex; align-items:center; gap:11px; }
+  .brand-icon { width:42px; height:42px; display:grid; place-items:center; border-radius:13px; font-size:23px; background:linear-gradient(145deg,#e5f4d9,#cde8de); border:1px solid #c6dfd2; }
+  .title { font-size:18px; font-weight:800; letter-spacing:.02em; }
+  .sub { color:#779096; font-size:11px; margin-top:1px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:13px; padding:12px; box-shadow:0 2px 7px rgba(34,75,75,.035); }
+  .label { color:#668087; font-size:11px; font-weight:800; letter-spacing:.08em; margin-bottom:7px; }
+  .goal { font-size:12px; line-height:1.65; color:#31545b; }
+  .hint { font-size:12px; line-height:1.65; color:#31545b; background:#edf7f4; border:1px solid #cfe6da; border-radius:10px; padding:10px; min-height:76px; }
+  .hint.warning { color:#7a4b17; background:#fff6e7; border-color:#f0d8a9; }
+  .hint.success { color:#235e3c; background:#eaf7eb; border-color:#c6e4c7; }
+  #progressLine { color:#688086; font-size:10.5px; line-height:1.55; margin-top:7px; min-height:30px; }
+  .cycle { display:grid; gap:6px; }
+  .cycle-step { display:flex; align-items:center; gap:8px; min-height:28px; color:#819498; font-size:11px; }
+  .cycle-step .num { width:21px; height:21px; border-radius:50%; flex:none; display:grid; place-items:center; border:1px solid #d7e4df; background:#f5f8f6; color:#829599; font-size:10px; font-weight:800; }
+  .cycle-step.done { color:#34794c; }
+  .cycle-step.done .num { color:#fff; background:#4a9965; border-color:#4a9965; }
+  .cycle-step.active { color:#255f80; font-weight:800; }
+  .cycle-step.active .num { color:#fff; background:#4389b3; border-color:#4389b3; box-shadow:0 0 0 3px #e2f1f8; }
+  .tools { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; }
+  button { font:inherit; border:1px solid #d4e2dc; border-radius:9px; background:#fff; color:#49676d; padding:8px 9px; cursor:pointer; transition:background .12s,border-color .12s,transform .12s; }
+  button:hover:not(:disabled) { background:#f1f8f4; border-color:#9fc8ae; }
+  button:active:not(:disabled) { transform:translateY(1px); }
+  button.on { background:#e2f2e7; border-color:#6aaf7e; color:#225d39; box-shadow:inset 0 0 0 1px rgba(74,153,101,.12); }
+  button:disabled { opacity:.38; cursor:not-allowed; }
+  .tool-btn { font-weight:700; }
+  .tool-btn small { display:block; font-size:9px; font-weight:400; opacity:.7; }
+  .row { display:flex; gap:7px; }
+  .row button { flex:1; }
+  input[type=range] { width:100%; accent-color:#468bb1; }
+  .val { float:right; color:#3c6977; font-variant-numeric:tabular-nums; }
+  .quota-line { display:flex; justify-content:space-between; padding:4px 0; color:#6e8588; font-size:12px; border-bottom:1px dashed #e8efea; }
+  .quota-line:last-child { border-bottom:0; }
+  .quota-line .q-left { color:#31545b; font-weight:800; font-variant-numeric:tabular-nums; }
+  .quota-line.empty .q-left { color:#c34f3d; }
+  #statusLine { color:#52757b; font-size:11px; line-height:1.5; padding:9px 10px; background:#f0f6f2; border-radius:9px; border:1px solid #dce9df; }
+  #statusLine.win { color:#23633d; background:#e8f6e9; border-color:#c8e6cb; }
+  #statusLine.lose { color:#963d36; background:#fff0eb; border-color:#f0c9bd; }
+  #hud { color:#8da0a0; font-size:10px; text-align:right; }
+  .small-note { color:#899d9f; font-size:10px; line-height:1.5; }
+  #resultOverlay { display:none; position:absolute; inset:16px; background:rgba(18,43,44,.82); backdrop-filter:blur(4px); border:1px solid rgba(255,255,255,.25); border-radius:14px; flex-direction:column; align-items:center; justify-content:center; gap:11px; text-align:center; padding:24px; z-index:10; }
+  .result-title { font-size:28px; font-weight:900; }
+  .result-title.win { color:#b9f2bd; }
+  .result-title.lose { color:#ffb7a8; }
+  #resultReason { color:#e2efeb; font-size:13px; max-width:360px; }
+  #resultOverlay .row { width:240px; margin-top:7px; }
+  #resultOverlay button { background:#f7fff8; color:#225e3a; }
+  @media(max-width:900px) { body { overflow:auto; flex-direction:column; } #stage { min-height:58vh; padding:14px; } #panel { width:100%; max-height:none; border-left:0; border-top:1px solid #cbded9; } .stage-sub { display:none; } }
+  @media(max-width:520px) { #stage { min-height:52vh; padding:10px 6px; } .stage-top,.stage-legend { padding:0 8px; } #panel { padding:15px 13px 22px; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="stage-top"><div class="stage-brand">PIXEL ECOLOGY LAB · 09</div><div class="stage-sub">水循环救援实验 · 材料、热量与相变</div></div>
+  <canvas id="view" aria-label="沙粒炼金术像素仿真画布"></canvas>
+  <div class="stage-legend">
+    <div class="legend-group"><span class="legend-item"><i class="dot" style="background:#3484d7"></i>液态水</span><span class="legend-item"><i class="dot" style="background:#f2f5f7"></i>水蒸气</span><span class="legend-item"><i class="dot" style="background:#e9792b"></i>火焰</span><span class="legend-item"><i class="dot" style="background:#8a5a32"></i>干燥种子</span></div>
+    <span>拖动绘制 · 滚轮缩放 · 空格暂停 · T 切换视图</span>
+  </div>
+  <div id="resultOverlay">
+    <div id="resultTitle" class="result-title">水循环完成</div>
+    <div id="resultReason"></div>
+    <div class="row"><button id="btnSave">导出回放存档</button><button id="btnRestartOverlay" type="button">再挑战一次</button></div>
+  </div>
+</div>
+
+<aside id="panel">
+  <div class="brand"><div class="brand-icon">🌱</div><div><div class="title">沙粒炼金术</div><div class="sub">第一关 · 最后一颗种子</div></div></div>
+
+  <section class="card"><div class="label">救援任务</div><div class="goal" id="goal"></div></section>
+
+  <section class="card"><div class="label">水循环进程</div>
+    <div class="cycle" id="cycleSteps">
+      <div class="cycle-step active" data-cycle-step="0"><span class="num">1</span><span>水接触火焰 · 蒸发</span></div>
+      <div class="cycle-step" data-cycle-step="1"><span class="num">2</span><span>蒸汽上升 · 携带热量</span></div>
+      <div class="cycle-step" data-cycle-step="2"><span class="num">3</span><span>高空遇冷 · 凝结成水</span></div>
+      <div class="cycle-step" data-cycle-step="3"><span class="num">4</span><span>水滴降落 · 形成降雨</span></div>
+      <div class="cycle-step" data-cycle-step="4"><span class="num">5</span><span>种子吸水 · 成功萌发</span></div>
+    </div>
+  </section>
+
+  <section class="card"><div class="label">实时提示</div><div class="hint" id="hintBox">选中水，在中央火焰上方拖动。观察蒸汽升入冷却云层，再凝结成雨。</div><div id="progressLine">火焰等待扑灭 · 种子等待雨水救援</div></section>
+
+  <section><div class="label">材料工具</div><div class="tools">
+    <button class="tool-btn" data-mat="2">💧 水<small>液体 · 限量</small></button>
+    <button class="tool-btn" data-mat="1">⛰ 沙<small>颗粒 · 导流</small></button>
+    <button class="tool-btn" data-mat="4">🪨 石<small>固体 · 阻挡</small></button>
+    <button class="tool-btn" id="eraser">⌫ 橡皮<small>擦除材料</small></button>
+  </div></section>
+
+  <section class="card"><div class="label">笔刷大小 <span class="val" id="sizeVal">7 px</span></div><input type="range" id="size" min="1" max="10" value="3" step="1"></section>
+
+  <section><div class="label">观察视图</div><div class="row"><button id="viewBtn">材料视图</button><button id="pauseBtn">暂停</button><button id="stepBtn">单步</button></div></section>
+  <section><div class="label">关卡控制</div><div class="row"><button id="btnRestart">重新开始</button><button id="btnReplay">回放操作</button></div><div class="row" style="margin-top:7px"><button id="btnSavePanel">导出存档</button><button id="zoomOut">− 缩小</button><button id="zoomIn">＋ 放大</button></div><div class="small-note" style="margin-top:5px">缩放 <span id="zoom">3.0x</span> · 滚轮也可以缩放画布</div></section>
+
+  <section class="card"><div class="label">材料配额 · 剩余格数</div>
+    <div class="quota-line" data-mat="2"><span>💧 水</span><span class="q-left">0</span></div>
+    <div class="quota-line" data-mat="1"><span>⛰ 沙</span><span class="q-left">0</span></div>
+    <div class="quota-line" data-mat="4"><span>🪨 石</span><span class="q-left">0</span></div>
+  </section>
+  <div id="statusLine" class="status">🔥 火焰等待扑灭</div>
+  <div id="hud">FPS --</div>
+  <div class="small-note">提示：种子周围设有保护区，不能直接浇水。只有经过“水火反应—蒸汽冷却—凝结降雨”的水，才能完成救援。</div>
+</aside>
+
+<script src="./src/sim/materials.js"></script>
+<script src="./src/sim/sim.js"></script>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

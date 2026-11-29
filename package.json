@@ -1,0 +1,9 @@
+{
+  "name": "powder-alchemy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test/sim_test.cjs && node test/rules_test.js && node test/game_test.js && node test/render_test.js && node test/integration_test.js",
+    "start": "python -m http.server 8000"
+  }
+}
